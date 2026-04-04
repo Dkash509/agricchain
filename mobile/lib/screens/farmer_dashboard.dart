@@ -59,15 +59,44 @@ class _FarmerDashboardState extends State<FarmerDashboard> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () async {
-                  await ApiService.registerProduce({
-                    'farmer': widget.address,
-                    'cropType': cropType,
-                    'quantity': int.parse(quantity),
-                    'location': 'Lusaka, Zambia',
-                    'photoUrl': 'https://picsum.photos/seed/maize/400/300'
-                  });
-                  Navigator.pop(context);
-                  _loadBatches();
+                  if (quantity.isEmpty) return;
+                  
+                  try {
+                    // Show loading
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (context) => const Center(child: CircularProgressIndicator()),
+                    );
+
+                    await ApiService.registerProduce({
+                      'farmer': widget.address,
+                      'cropType': cropType,
+                      'quantity': int.parse(quantity),
+                      'location': 'Lusaka, Zambia',
+                      'photoUrl': 'https://picsum.photos/seed/maize/400/300'
+                    });
+
+                    Navigator.pop(context); // Close loading
+                    Navigator.pop(context); // Close sheet
+                    _loadBatches();
+                    
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Batch registered successfully!')),
+                    );
+                  } catch (e) {
+                    Navigator.pop(context); // Close loading
+                    showDialog(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: const Text('Error'),
+                        content: Text('Failed to register batch: $e'),
+                        actions: [
+                          TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))
+                        ],
+                      ),
+                    );
+                  }
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF059669),

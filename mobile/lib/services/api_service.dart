@@ -6,20 +6,35 @@ class ApiService {
   static const String baseUrl = 'https://ais-dev-7jrxlps6xflbg5j6gkg3z2-145992922077.europe-west2.run.app/api';
 
   static Future<List<dynamic>> getAllBatches() async {
-    final response = await http.get(Uri.parse('$baseUrl/batches'));
-    if (response.statusCode == 200) {
-      return json.decode(response.body);
+    try {
+      final response = await http.get(Uri.parse('$baseUrl/batches'))
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      }
+      return [];
+    } catch (e) {
+      print('Error fetching batches: $e');
+      return [];
     }
-    return [];
   }
 
   static Future<Map<String, dynamic>> registerProduce(Map<String, dynamic> data) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/produce/register'),
-      headers: {'Content-Type': 'application/json'},
-      body: json.encode(data),
-    );
-    return json.decode(response.body);
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/produce/register'),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode(data),
+      ).timeout(const Duration(seconds: 10));
+      
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      } else {
+        throw Exception('Server error: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Network error: $e');
+    }
   }
 
   static Future<Map<String, dynamic>> getBatch(String batchId) async {
