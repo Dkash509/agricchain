@@ -1,0 +1,5 @@
+{
+  "name": "AgriChain Platform",
+  "description": "A blockchain-based agricultural supply chain platform for farmers, buyers, and exporters.",
+  "requestFramePermissions": ["camera", "geolocation"]
+}
